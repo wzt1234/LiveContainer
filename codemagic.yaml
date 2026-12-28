@@ -1,0 +1,45 @@
+workflows:
+  livecontainer-sidestore:
+    name: LiveContainer+SideStore iOS
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    environment:
+      xcode: latest
+      vars:
+        scheme: LiveContainer
+        archive_path: archive
+        SIDESTORE_IPA_URL: https://github.com/wzt1234/SideStore/releases/download/fix20970-20261228/SideStore.ipa
+        SIDESTORE_SHA256: 9bd925333a9c6ec709b6cf17c0cd68ea01c37e723fc7393febabd3b181857253
+    cache:
+      cache_paths:
+        - $HOME/Library/Caches/org.swift.swiftpm
+    scripts:
+      - name: Init submodules
+        script: |
+          git submodule update --init --recursive
+          git submodule status --recursive
+      - name: Verify SideStore.ipa direct link
+        script: |
+          curl -fL "$SIDESTORE_IPA_URL" -o /tmp/SideStore.ipa
+          echo "$SIDESTORE_SHA256  /tmp/SideStore.ipa" | shasum -a 256 -c -
+      - name: Archive LiveContainer
+        script: |
+          set -o pipefail
+          if ls -A | grep -qi '\.xcworkspace$'; then
+            filetype_parameter=workspace
+            file_to_build=$(ls -A | grep -i '\.xcworkspace$' | awk '{print $1}')
+          else
+            filetype_parameter=project
+            file_to_build=$(ls -A | grep -i '\.xcodeproj$' | awk '{print $1}')
+          fi
+          echo "Building $file_to_build ($filetype_parameter) scheme $scheme"
+          xcodebuild archive -archivePath "$archive_path" -scheme "$scheme" -"$filetype_parameter" "$file_to_build" -sdk iphoneos -arch arm64 -configuration Release
+      - name: Package LiveContainer+SideStore.ipa
+        script: |
+          bash .github/build_github.sh
+          ls -lh LiveContainer.ipa "LiveContainer+SideStore.ipa"
+          shasum -a 256 "LiveContainer+SideStore.ipa"
+          unzip -l "LiveContainer+SideStore.ipa" | grep -i SideStoreApp.framework | head -n 20
+    artifacts:
+      - 'LiveContainer+SideStore.ipa'
+      - LiveContainer.ipa
