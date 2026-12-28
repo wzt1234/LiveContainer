@@ -8,8 +8,8 @@ workflows:
       vars:
         scheme: LiveContainer
         archive_path: archive
-        SIDESTORE_IPA_URL: https://github.com/wzt1234/SideStore/releases/download/fix20970-20261228/SideStore.ipa
-        SIDESTORE_SHA256: 9bd925333a9c6ec709b6cf17c0cd68ea01c37e723fc7393febabd3b181857253
+        SIDESTORE_IPA_URL: https://github.com/wzt1234/SideStore/releases/download/fix20970-zh-20261228/SideStore.ipa
+        SIDESTORE_SHA256: 61374ba1218564c2be2f83e69e98535f6509294aed23a07cef24fa9c4c19d061
     cache:
       cache_paths:
         - $HOME/Library/Caches/org.swift.swiftpm
